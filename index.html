@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sonara — Tu música</title>
+<meta name="description" content="Reproductor de música instalable, funciona sin conexión." />
+<meta name="theme-color" content="#0B0B0F" />
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Sonara" />
+<link rel="icon" href="icons/icon-192.png" type="image/png" />
+
+<link rel="stylesheet" href="style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">sonara</span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item is-active" data-view="home" type="button">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+        Inicio
+      </button>
+      <button class="nav-item" data-view="library" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 8h4v12h-4zM16 6h4v14h-4z"/></svg>
+        Tu biblioteca
+      </button>
+    </nav>
+
+    <div class="sidebar-section">
+      <p class="sidebar-label">Playlists</p>
+      <ul class="playlist-list" id="playlist-list"><!-- inyectado por JS --></ul>
+    </div>
+
+    <button class="install-btn" id="install-btn" type="button" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+      Instalar app
+    </button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" id="search-input" placeholder="Buscar canciones, artistas..." />
+      </div>
+      <label class="upload-btn" for="file-input">
+        + Añadir música
+        <input type="file" id="file-input" accept="audio/*" multiple hidden />
+      </label>
+    </header>
+
+    <section class="content" id="content">
+      <h1 class="greeting" id="greeting">Buenas, escucha algo</h1>
+      <div class="track-grid" id="track-grid"><!-- inyectado por JS --></div>
+      <p class="empty-state" id="empty-state" hidden>
+        No hay canciones todavía. Usa <strong>“+ Añadir música”</strong> para subir tus MP3.
+      </p>
+    </section>
+  </main>
+
+  <!-- Player bar -->
+  <footer class="player" id="player">
+    <div class="player-track">
+      <div class="player-art" id="player-art">♪</div>
+      <div class="player-meta">
+        <p class="player-title" id="player-title">Nada en reproducción</p>
+        <p class="player-artist" id="player-artist">—</p>
+      </div>
+    </div>
+
+    <div class="player-center">
+      <div class="player-controls">
+        <button class="ctrl-btn" id="shuffle-btn" type="button" aria-label="Aleatorio" title="Aleatorio">
+          <svg viewBox="0 0 24 24"><path d="M3 6h3.5L15 18h3.5M3 18h3.5l2-2.7M16.5 6H21M21 6l-3-3M21 6l-3 3M21 18l-3 3M21 18l-3-3"/></svg>
+        </button>
+        <button class="ctrl-btn" id="prev-btn" type="button" aria-label="Anterior" title="Anterior">
+          <svg viewBox="0 0 24 24"><path d="M19 20L9 12l10-8v16zM5 19V5"/></svg>
+        </button>
+        <button class="ctrl-btn play-btn" id="play-btn" type="button" aria-label="Reproducir" title="Reproducir">
+          <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>
+        </button>
+        <button class="ctrl-btn" id="next-btn" type="button" aria-label="Siguiente" title="Siguiente">
+          <svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
+        </button>
+        <button class="ctrl-btn" id="repeat-btn" type="button" aria-label="Repetir" title="Repetir">
+          <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg>
+        </button>
+      </div>
+
+      <div class="seek-row">
+        <span class="time" id="time-current">0:00</span>
+        <canvas id="wave-canvas" class="wave-canvas" height="28"></canvas>
+        <span class="time" id="time-duration">0:00</span>
+      </div>
+    </div>
+
+    <div class="player-volume">
+      <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM16 8a5 5 0 010 8"/></svg>
+      <input type="range" id="volume-slider" min="0" max="100" value="80" />
+    </div>
+  </footer>
+
+  <audio id="audio-el" preload="metadata"></audio>
+</div>
+
+<script src="app.js"></script>
+<pa> <CENTER>Melvin Alexander | 3° SOFTWARE | INO </pa></CENTER>
+</body>
+</html>
